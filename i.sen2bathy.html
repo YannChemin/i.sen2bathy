@@ -1,0 +1,67 @@
+<h2 id="description">DESCRIPTION</h2>
+<p><em>i.sen2bathy</em> estimates water depth from Sentinel-2 imagery
+with the Stumpf log-ratio and the Lyzenga transform, after the methods
+compared by Saeed et al. (2026).</p>
+<p>The module looks for the maps *{prefix}_B02<em>, </em>{prefix}_B03*
+and *{prefix}_B04<em>. If one is missing, or with the
+<strong>-f</strong> flag, it imports Sentinel-2 L2A scenes of the
+current region between <strong>start</strong> and <strong>end</strong>
+with </em>r.in.sentinel*, with at most <strong>clouds</strong> percent
+cloud cover and at <strong>resolution</strong> metres. The radiometric
+offset of the L2A products is removed, and the <strong>-c</strong> flag
+masks clouds with the scene classification.</p>
+<p>The <strong>method</strong> option selects the model, where R is the
+value of a band map and ln the natural logarithm:</p>
+<ul>
+<li><strong>stumpf</strong> (default): the ratio p = ln(1000
+R<sub>B02</sub>) / ln(1000 R<sub>B03</sub>), and depth = 15 (p - 2), or
+-10 + 20 (p - 2.5) when <strong>calibration</strong> and
+<strong>column</strong> are given;</li>
+<li><strong>lyzenga</strong>: X = ln(R<sub>B03</sub> - 0.008), and depth
+= -40 + 25 X, or -50 + 30 X when <strong>calibration</strong> and
+<strong>column</strong> are given;</li>
+<li><strong>hybrid</strong>: 0.7 of the uncalibrated Stumpf depth plus
+0.3 of the uncalibrated Lyzenga depth.</li>
+</ul>
+<p>Cells where R<sub>B03</sub> is below 0.015, and depths below 0 or
+above 25, are set to null in <strong>output</strong>.</p>
+<h2 id="notes">NOTES</h2>
+<p>The coefficients are fixed. <strong>calibration</strong> and
+<strong>column</strong> only switch to another fixed pair of
+coefficients: no regression on the known depths is done. With the
+<strong>stumpf</strong> method the calibration map must already have a
+numeric column *{prefix}_p23_val*, which the module fills with the
+ratio.</p>
+<p>The fixed coefficients do not match the usual range of the band
+values. On synthetic maps of 0.02 to 0.10 reflectance, all three methods
+gave an entirely null <strong>output</strong>; with the same values
+scaled by 10000, as <em>r.in.sentinel</em> imports them,
+<strong>stumpf</strong> and <strong>lyzenga</strong> were still entirely
+null. Check the output with <em>r.univar</em>, and calibrate against
+measured depths before using it.</p>
+<p>The deep-water reflectances are fixed at 0.01 (B02) and 0.008 (B03).
+The water mask computed from the scene classification is not applied to
+<strong>output</strong>. No sun glint, tide or turbidity correction is
+made.</p>
+<p>The computational region is set to the B03 map and stays so after the
+module ends. <em>r.in.sentinel</em> names its maps with the date of the
+scene; when several dates are imported, the first matching map of each
+band is used.</p>
+<h2 id="examples">EXAMPLES</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g.region</span> n=25.4 s=25.2 e=55.4 w=55.2 res=0.0001</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">i.sen2bathy</span> start=2026-01-01 end=2026-01-31 clouds=10 method=stumpf <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    output=depth <span class="at">-c</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">r.univar</span> map=depth</span></code></pre></div>
+<h2 id="references">REFERENCES</h2>
+<ul>
+<li>Saeed et al. (2026). Satellite-derived bathymetry of Arabian Gulf
+ports under leakage-free validation. arXiv:2610.33609v1.</li>
+<li>Stumpf et al. (2003) and Lyzenga (1978, 1985), as cited there.</li>
+</ul>
+<h2 id="see-also">SEE ALSO</h2>
+<p><em><a href="r.in.sentinel.html">r.in.sentinel</a>, <a
+href="https://grass.osgeo.org/grass-stable/manuals/r.mapcalc.html">r.mapcalc</a>,
+<a
+href="https://grass.osgeo.org/grass-stable/manuals/r.univar.html">r.univar</a></em></p>
+<h2 id="authors">AUTHORS</h2>
+<p>Yann Chemin</p>
