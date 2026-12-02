@@ -1,58 +1,63 @@
 ## DESCRIPTION
 
 *i.sen2bathy* estimates water depth from Sentinel-2 imagery with the
-Stumpf log-ratio and the Lyzenga transform, after the methods compared by
-Saeed et al. (2026).
+Stumpf log-ratio and the Lyzenga transform, among the methods compared by
+Saeed et al. (2026), fitted to known depths.
 
-The module looks for the maps *{prefix}_B02*, *{prefix}_B03* and
-*{prefix}_B04*. If one is missing, or with the **-f** flag, it imports
+The module uses the maps *{prefix}_B02*, *{prefix}_B03*, *{prefix}_B08* and
+*{prefix}_SCL*, or the same names with a date as *r.in.sentinel* writes them
+(*{prefix}_{date}_B02*). When none exist, or with the **-f** flag, it imports
 Sentinel-2 L2A scenes of the current region between **start** and **end**
 with *r.in.sentinel*, with at most **clouds** percent cloud cover and at
 **resolution** metres. The radiometric offset of the L2A products is
 removed, and the **-c** flag masks clouds with the scene classification.
 
-The **method** option selects the model, where R is the value of a band map
-and ln the natural logarithm:
+Band values are divided by **scale** to give the reflectance R. Only water
+cells are kept: class 6 of the scene classification (SCL) or, without that
+map, a positive NDWI of B03 and B08.
 
-- **stumpf** (default): the ratio p = ln(1000 R<sub>B02</sub>) /
-  ln(1000 R<sub>B03</sub>), and depth = 15 (p - 2), or
-  -10 + 20 (p - 2.5) when **calibration** and **column** are given;
-- **lyzenga**: X = ln(R<sub>B03</sub> - 0.008), and depth = -40 + 25 X, or
-  -50 + 30 X when **calibration** and **column** are given;
-- **hybrid**: 0.7 of the uncalibrated Stumpf depth plus 0.3 of the
-  uncalibrated Lyzenga depth.
+The **method** option selects the model:
 
-Cells where R<sub>B03</sub> is below 0.015, and depths below 0 or above 25,
+- **stumpf** (default): depth = m0 + m1 p, with
+  p = ln(1000 R<sub>B02</sub>) / ln(1000 R<sub>B03</sub>);
+- **lyzenga**: depth = a0 + a1 X<sub>B02</sub> + a2 X<sub>B03</sub>, with
+  X = ln(R - R<sub>deep</sub>), where R<sub>deep</sub> is the reflectance of
+  the darkest 2 percent of the water cells of the band;
+- **hybrid**: 0.7 of the Stumpf depth plus 0.3 of the Lyzenga depth.
+
+The coefficients are fitted by least squares to the depths in **column** of
+the **calibration** points that fall on water cells with values. At least 10
+such points are needed. Depths can be all positive or all negative; the
+output is positive downwards. The number of points, R2, RMSE and
+coefficients are printed.
+
+Cells where R<sub>B03</sub> is below 0.015, and depths below 0 or above 25 m,
 are set to null in **output**.
 
 ## NOTES
 
-The coefficients are fixed. **calibration** and **column** only switch to
-another fixed pair of coefficients: no regression on the known depths is
-done. With the **stumpf** method the calibration map must already have a
-numeric column *{prefix}_p23_val*, which the module fills with the ratio.
+R2 and RMSE are those of the fitted points, not an independent validation,
+and neighbouring points make them too good: keep part of the soundings,
+from another area, to test the map. Saeed et al. (2026) could not read the
+seabed beyond 11 m in turbid water.
 
-The fixed coefficients do not match the usual range of the band values. On
-synthetic maps of 0.02 to 0.10 reflectance, all three methods gave an
-entirely null **output**; with the same values scaled by 10000, as
-*r.in.sentinel* imports them, **stumpf** and **lyzenga** were still entirely
-null. Check the output with *r.univar*, and calibrate against measured
-depths before using it.
+**scale** is 10000 for maps imported by *r.in.sentinel*, and 1 for maps
+already in reflectance.
 
-The deep-water reflectances are fixed at 0.01 (B02) and 0.008 (B03). The
-water mask computed from the scene classification is not applied to
-**output**. No sun glint, tide or turbidity correction is made.
+The scene classification can miss bright shallow water. No sun glint, tide
+or turbidity correction is made: reduce the soundings to the water level of
+the scene first.
 
-The computational region is set to the B03 map and stays so after the
-module ends. *r.in.sentinel* names its maps with the date of the scene; when
-several dates are imported, the first matching map of each band is used.
+When several dates are found, the first is used, with a warning; choose
+**prefix**, **start** and **end** to select another. The computational region
+and the calibration map are not changed.
 
 ## EXAMPLES
 
 ```sh
-g.region n=25.4 s=25.2 e=55.4 w=55.2 res=0.0001
+g.region n=2740000 s=2730000 e=240000 w=230000 res=10
 i.sen2bathy start=2026-01-01 end=2026-01-31 clouds=10 method=stumpf \
-    output=depth -c
+    calibration=soundings column=depth output=depth -c
 r.univar map=depth
 ```
 
@@ -60,12 +65,12 @@ r.univar map=depth
 
 - Saeed et al. (2026). Satellite-derived bathymetry of Arabian Gulf ports
   under leakage-free validation. arXiv:2610.33609v1.
-- Stumpf et al. (2003) and Lyzenga (1978, 1985), as cited there.
+- Stumpf et al. (2003) and Lyzenga (1978, 1985).
 
 ## SEE ALSO
 
 *[r.in.sentinel](r.in.sentinel.html),
-[r.mapcalc](https://grass.osgeo.org/grass-stable/manuals/r.mapcalc.html),
+[r.quantile](https://grass.osgeo.org/grass-stable/manuals/r.quantile.html),
 [r.univar](https://grass.osgeo.org/grass-stable/manuals/r.univar.html)*
 
 ## AUTHORS

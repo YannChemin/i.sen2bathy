@@ -10,7 +10,8 @@ This addon implements empirical bathymetry retrieval methods (Stumpf log-ratio a
 - Stumpf ratio method: $p_{ij} = \ln(n\rho_i)/\ln(n\rho_j)$ with linear regression to depth
 - Lyzenga transform: $X_i = \ln(\rho_i - \rho_{\infty,i})$ with multi-band linear regression
 - Hybrid approach combining both methods
-- Optional calibration with known depth points
+- Least-squares calibration on known depth points (required, at least 10 on water)
+- Water mask from the scene classification (SCL), or NDWI without it
 - Cloud masking support
 
 ## Requirements
@@ -45,11 +46,12 @@ i.sen2bathy start=2022-01-01 end=2022-03-31 method=stumpf \
 - `end` (required): End date (YYYY-MM-DD)
 - `clouds`: Maximum cloud cover percentage (default: 20)
 - `method`: Bathymetry method - `stumpf`, `lyzenga`, or `hybrid` (default: `stumpf`)
-- `calibration`: Vector points map with known depths for calibration
-- `column`: Column with depth values in calibration points
+- `calibration`: Vector points map with known depths for calibration (required)
+- `column`: Column with depth values in calibration points (required; one sign)
 - `output` (required): Output bathymetry raster name
 - `prefix`: Prefix for temporary/imported raster maps (default: `s2bathy`)
 - `resolution`: Output resolution in meters (default: 10)
+- `scale`: Divisor from band values to reflectance (default: 10000)
 
 ### Flags
 
@@ -70,10 +72,10 @@ Based on Lyzenga (1978, 1985), uses log-transformed deep-water corrected reflect
 $$
 X_i = \ln(\rho_i - \rho_{\infty,i})
 $$
-Multiple bands are combined linearly to estimate depth.
+B02 and B03 are combined linearly to estimate depth; the deep-water value is the darkest 2 % of the water cells.
 
 ### Hybrid
-Weighted combination of Stumpf and Lyzenga results.
+0.7 of the Stumpf depth plus 0.3 of the Lyzenga depth.
 
 ## Notes
 
