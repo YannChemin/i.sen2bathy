@@ -1,4 +1,4 @@
-# i.sen2bathy.opencl
+# i.sen2bathy
 
 GRASS GIS addon for Satellite-Derived Bathymetry (SDB) from Sentinel-2 imagery using the methods described in Saeed et al. (2026) "Satellite-derived bathymetry of Arabian Gulf ports under leakage-free validation: a multi-site benchmark of empirical, machine-learning and deep-learning models against 285,000 multibeam soundings, with an outlook for UAE waters" (arXiv:2610.33609v1).
 

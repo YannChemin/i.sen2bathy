@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-############################################################################
-#
 # MODULE:    i.sen2bathy
-# AUTHOR(S): Based on Saeed et al. (arXiv:2610.33609v1) "Satellite-derived bathymetry..."
-# PURPOSE:   Sentinel-2 derived bathymetry using Stumpf/Lyzenga methods with r.in.sentinel
-# COPYRIGHT: (C) 2026 by the GRASS Development Team
-#
-#            This program is free software under the GNU General Public
-#            License (>=v2). Read the file COPYING that comes with GRASS
-#            for details.
-#
-#############################################################################
+# AUTHOR(S): Yann Chemin
+# PURPOSE:   Satellite-derived bathymetry from Sentinel-2 with the Stumpf and
+#            Lyzenga methods, after Saeed et al. (arXiv:2610.33609v1).
+# SPDX-License-Identifier: Unlicense
 
 # %module
 # % description: Generates satellite-derived bathymetry from Sentinel-2 imagery using Stumpf and Lyzenga methods (Saeed et al. 2026).
